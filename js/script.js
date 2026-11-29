@@ -85,24 +85,24 @@
 
   const yearEl = $('#year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+  const motionOk = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
   // Local ISO date -> Date (avoid off-by-one)
   const parseISODateLocal = (iso) => {
     const [y, m, d] = iso.split('-').map(Number);
     return new Date(y, m - 1, d);
   };
+  const startOfToday = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
-  // Theme toggle (dark default)
-  const root = document.documentElement;
-  const tgl  = $('#themeToggle');
-  const saved = localStorage.getItem('theme_gsap') ?? localStorage.getItem('theme');
-  if (saved === 'light') root.classList.add('light');
-  const setThemeLabel = () => { if (tgl) tgl.textContent = root.classList.contains('light') ? '🌙 Dark' : '☀️ Light'; };
-  setThemeLabel();
-  tgl?.addEventListener('click', () => {
-    const isLight = root.classList.toggle('light');
-    localStorage.setItem('theme_gsap', isLight ? 'light' : 'dark');
-    setThemeLabel();
-  });
+  // Scroll reveal (.rv elements fade/rise into view)
+  const io = ('IntersectionObserver' in window)
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 })
+    : null;
+  const reveal = (el) => { if (io) io.observe(el); else el.classList.add('in'); };
+  $$('.rv').forEach(reveal);
 
   // Mobile drawer with slide/fade
   const mobileToggle = $('#mobileToggle');
@@ -117,7 +117,6 @@
     mobileMenu.classList.add('open');
     document.body.style.overflow = 'hidden';
     mobileToggle?.setAttribute('aria-expanded','true');
-    // focus first focusable
     const first = mobileMenu.querySelector('a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])');
     first?.focus();
   };
@@ -132,12 +131,9 @@
       mobileSheet?.removeEventListener('transitionend', onEnd);
     };
     const onEnd = (e) => { if (e.target === mobileSheet && e.propertyName === 'transform') finish(); };
-    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches && mobileSheet) {
-      mobileSheet.addEventListener('transitionend', onEnd, { once:false });
-    } else finish();
+    if (motionOk && mobileSheet) mobileSheet.addEventListener('transitionend', onEnd);
+    else finish();
   };
-
-  // Toggle / backdrop / ESC / close-on-link
   mobileToggle?.addEventListener('click', () => { const isOpen = mobileMenu && !mobileMenu.hidden; isOpen ? closeMenu() : openMenu(); });
   mobileClose?.addEventListener('click', closeMenu);
   mobileMenu?.addEventListener('click', (e) => {
@@ -146,157 +142,202 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mobileMenu && !mobileMenu.hidden) closeMenu(); });
 
+  // Replay intro film: the intro plays on every load, so a fresh load from the top replays it
+  $$('.js-replay').forEach((btn) => btn.addEventListener('click', () => {
+    try { history.scrollRestoration = 'manual'; } catch (_) {}
+    window.scrollTo(0, 0);
+    window.location.reload();
+  }));
+
+  // ---------------------------------------------------------
   // Data
+  // ---------------------------------------------------------
   const shows = [
     { date: '2026-12-06', city: '1118 1st Ave, New York, NY', venue: 'Rodneys', tickets: '#' },
     { date: '2026-11-28', city: '2031 Sansom St, Philadelphia, PA', venue: 'Helium Comedy Club', tickets: '#' },
   ];
   const flyers = [
-    'https://www.dreadarchiejr.com/assets/imgs/flyer1.jpg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer2.png',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer3.jpeg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer4.png',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer5.jpeg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer6.jpg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer7.jpg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer8.jpg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer9.jpeg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer10.png',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer11.jpg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer12.jpg',
-    'https://www.dreadarchiejr.com/assets/imgs/flyer13.jpg'
-  
+    'assets/imgs/flyer1.jpg',
+    'assets/imgs/flyer2.png',
+    'assets/imgs/flyer3.jpeg',
+    'assets/imgs/flyer4.png',
+    'assets/imgs/flyer5.jpeg',
+    'assets/imgs/flyer6.jpg',
+    'assets/imgs/flyer7.jpg',
+    'assets/imgs/flyer8.jpg',
+    'assets/imgs/flyer9.jpeg',
+    'assets/imgs/flyer10.png',
+    'assets/imgs/flyer11.jpg',
+    'assets/imgs/flyer12.jpg',
+    'assets/imgs/flyer13.jpg'
   ];
+  // slot: 'feature' (big, left), 'side' (stacked, right), 'grid' (row below)
   const videos = [
-    { type: 'iframe', src: 'https://www.youtube.com/embed/T03FJHbVnvY', caption: 'Clip: Acting Reel' },
-    { type: 'iframe', src: 'https://www.youtube.com/embed/_SI-rF0-pjU?start=277', caption: 'Acting: Rhonda MD S1 Ep1 - Private Parts' },
-    { type: 'iframe', src: 'https://www.youtube.com/embed/aJUL6_3hvsQ', caption: 'Standup: Live at Comedy in Harlem' },
-    { type: 'iframe', src: 'https://www.youtube.com/embed/AZwp3xQbf1k?start=30&end=169', caption: 'Standup: Special Ed' },
-    { type: 'iframe', src: 'https://www.youtube.com/embed/z0C7y0Ff7F4', caption: 'Commerical work: Wrigleys Winterfresh' },
-    { type: 'iframe', src: 'https://www.youtube.com/embed/r0yEOXY7X-o', caption: 'Clip: Breath Control: The History of the Human Beatbox (Trailer)' },
-    { type: 'iframe', src: 'https://www.youtube.com/embed/-Lqw879_CS8?start=286&end=340', caption: 'Standup: First show at Danagerfields' },
+    { slot: 'feature', src: 'https://www.youtube.com/embed/aJUL6_3hvsQ', kind: 'Standup', title: 'Live at Comedy in Harlem' },
+    { slot: 'side',    src: 'https://www.youtube.com/embed/AZwp3xQbf1k?start=30&end=169', kind: 'Standup', title: 'Special Ed' },
+    { slot: 'side',    src: 'https://www.youtube.com/embed/-Lqw879_CS8?start=286&end=340', kind: 'Standup', title: 'First show at Dangerfield’s' },
+    { slot: 'grid',    src: 'https://www.youtube.com/embed/T03FJHbVnvY', kind: 'Clip', title: 'Acting Reel' },
+    { slot: 'grid',    src: 'https://www.youtube.com/embed/_SI-rF0-pjU?start=277', kind: 'Acting', title: 'Rhonda MD S1 Ep1 — Private Parts' },
+    { slot: 'grid',    src: 'https://www.youtube.com/embed/z0C7y0Ff7F4', kind: 'Commercial work', title: 'Wrigley’s Winterfresh' },
+    { slot: 'grid',    src: 'https://www.youtube.com/embed/r0yEOXY7X-o', kind: 'Clip', title: 'Breath Control: The History of the Human Beatbox (Trailer)' },
   ];
-
 
   const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const upcoming = () => shows.filter(s => parseISODateLocal(s.date) >= startOfToday());
 
+  // ---------------------------------------------------------
   // Shows
+  // ---------------------------------------------------------
   function renderShows(list){
     const wrap = $('#showsWrap'); if (!wrap) return;
-    wrap.innerHTML = '';
-    list.slice().sort((a,b)=>parseISODateLocal(a.date)-parseISODateLocal(b.date)).forEach(s=>{
+    if (!list.length) {
+      wrap.innerHTML = '<p class="empty">No dates on the books right now. Follow @da_kontrol_room_ for surprise sets.</p>';
+      return;
+    }
+    wrap.innerHTML = list.slice().sort((a,b)=>parseISODateLocal(a.date)-parseISODateLocal(b.date)).map(s => {
       const d = parseISODateLocal(s.date);
-      const el = document.createElement('article');
-      el.className = 'card show';
-      el.innerHTML = `  
-        <div class="date"><div>${MONTHS[d.getMonth()]}<small>${d.getDate()}</small></div></div>
-        <div class="meta">
-          <strong>${s.venue}</strong>
-          <span class="where">${s.city} • ${d.getFullYear()}</span>
-        </div>`;
-      wrap.appendChild(el);
-    });
+      const href = s.tickets && s.tickets !== '#' ? s.tickets : '';
+      const tag = href ? 'a' : 'div';
+      const attrs = href ? ` href="${esc(href)}" target="_blank" rel="noopener"` : '';
+      return `<${tag} class="show rv"${attrs}>
+        <span class="show-date">${MONTHS[d.getMonth()]} ${d.getDate()}</span>
+        <span class="show-meta"><strong>${esc(s.venue)}</strong><span>${esc(s.city)} • ${d.getFullYear()}</span></span>
+        <span class="show-cta">${href ? 'Get tickets →' : 'Tickets soon'}</span>
+      </${tag}>`;
+    }).join('');
+    $$('#showsWrap .rv').forEach(reveal);
   }
-  function filterSoon(days=60){
-    const now = new Date(); const lim = new Date(now.getTime()+days*24*3600*1000);
-    return shows.filter(s => { const d = parseISODateLocal(s.date); return d>=now && d<=lim; });
-  }
-
-  // Flyers
-  function renderTicker(){
-    const t = $('#ticker'); if (!t) return;
-    t.innerHTML = '';
-    [...flyers, ...flyers].forEach(u => { const img = document.createElement('img'); img.src=u; img.alt='Event flyer'; t.appendChild(img); });
+  function filterSoon(days = 60){
+    const lim = new Date(startOfToday().getTime() + days * 24 * 3600 * 1000);
+    return shows.filter(s => { const d = parseISODateLocal(s.date); return d >= startOfToday() && d <= lim; });
   }
 
-  // Videos
+  const filterAllBtn  = $('#filterAll');
+  const filterSoonBtn = $('#filterSoon');
+  const setPressed = (el, pressed) => el?.setAttribute('aria-pressed', String(pressed));
+  filterAllBtn?.addEventListener('click', () => { renderShows(shows); setPressed(filterAllBtn,true); setPressed(filterSoonBtn,false); });
+  filterSoonBtn?.addEventListener('click', () => { renderShows(filterSoon()); setPressed(filterAllBtn,false); setPressed(filterSoonBtn,true); });
+
+  // Hero badge: how many shows are still ahead
+  const badge = $('#showBadge');
+  if (badge) {
+    const n = upcoming().length;
+    if (n > 0) {
+      $('#badgeNum').textContent = n;
+      $('#badgeWord').textContent = n === 1 ? 'show' : 'shows';
+      badge.hidden = false;
+    }
+  }
+
+  // ---------------------------------------------------------
+  // Ticker (speeds up while you scroll)
+  // ---------------------------------------------------------
+  (function marquee(){
+    const el = $('#marquee'); if (!el) return;
+    const items = [
+      ...upcoming().sort((a,b)=>parseISODateLocal(a.date)-parseISODateLocal(b.date)).map(s => {
+        const d = parseISODateLocal(s.date); return `${MONTHS[d.getMonth()]} ${d.getDate()} — ${s.venue}`;
+      }),
+      'SAG-AFTRA', 'As seen in “Breath Control”', '“Chop It Up” showcase', 'Wrigley’s Winterfresh'
+    ];
+    const line = [...items, ...items].map(t => `★ ${t}`).join(' ') + ' ★';
+    el.innerHTML = `<span>${esc(line)}</span><span>${esc(line)}</span>`;
+    if (!motionOk || !el.animate) return;
+
+    const anim = el.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }],
+      { duration: 42000, iterations: Infinity, easing: 'linear' }
+    );
+    let lastY = window.scrollY, lastT = performance.now(), boost = 0, raf = 0;
+    const loop = () => {
+      boost *= 0.93;
+      if (boost < 0.02) { boost = 0; anim.playbackRate = 1; raf = 0; return; }
+      anim.playbackRate = 1 + boost;
+      raf = requestAnimationFrame(loop);
+    };
+    window.addEventListener('scroll', () => {
+      const now = performance.now(), dt = Math.max(now - lastT, 16);
+      const v = Math.abs(window.scrollY - lastY) / dt;      // px per ms
+      lastY = window.scrollY; lastT = now;
+      boost = Math.max(boost, Math.min(v * 3, 8));
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+  })();
+
+  // ---------------------------------------------------------
+  // Flyer wall
+  // ---------------------------------------------------------
+  (function wall(){
+    const w = $('#flyerWall'); if (!w) return;
+    const tilts = [-5, 3, -2, 6, -4, 2, -6, 4];
+    w.innerHTML = flyers.map((u, i) => `
+      <div class="fl-out">
+        <a class="fl" href="${esc(u)}" target="_blank" rel="noopener" style="--r:${tilts[i % tilts.length]}deg" aria-label="Open flyer ${i + 1} of ${flyers.length}">
+          <img src="${esc(u)}" alt="Event flyer ${i + 1} of ${flyers.length}" loading="lazy" decoding="async">
+        </a>
+      </div>`).join('');
+
+    // Scroll parallax: each flyer drifts at its own speed (desktop + motion allowed)
+    if (motionOk && window.gsap && window.ScrollTrigger && window.matchMedia('(min-width: 701px)').matches) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      const drift = [-40, 30, -20, 50, -30, 20, -50, 40];
+      $$('.fl-out', w).forEach((el, i) => {
+        const s = drift[i % drift.length];
+        window.gsap.fromTo(el, { y: -s }, { y: s, ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+      window.addEventListener('load', () => window.ScrollTrigger.refresh());
+    }
+  })();
+
+  // ---------------------------------------------------------
+  // Clips: thumbnails first, the YouTube player loads on click
+  // ---------------------------------------------------------
+  function ytId(src){ try { return new URL(src).pathname.split('/').pop(); } catch (_) { return ''; } }
+  function clipHTML(v){
+    const id = ytId(v.src);
+    return `<div class="clip" data-src="${esc(v.src)}">
+      <img class="clip-img" src="https://i.ytimg.com/vi/${esc(id)}/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
+      <button type="button" class="clip-play" aria-label="Play: ${esc(v.title)}">
+        <span class="clip-kind">${esc(v.kind)}</span>
+        <span class="clip-title">${esc(v.title)}</span>
+      </button>
+    </div>`;
+  }
   function renderVideos(){
     const grid = $('#videoGrid'); if (!grid) return;
-    grid.innerHTML = '';
-    videos.forEach(v=>{
-      const card = document.createElement('article'); card.className='video-card';
-      card.innerHTML = v.type==='iframe'
-        ? `<iframe src="${v.src}" title="Video clip" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
-        : `<video src="${v.src}" controls preload="metadata"></video>`;
-      const cap = document.createElement('div'); cap.className='caption'; cap.textContent=v.caption;
-      card.appendChild(cap); grid.appendChild(card);
+    const feature = videos.filter(v => v.slot === 'feature');
+    const side = videos.filter(v => v.slot === 'side');
+    const rest = videos.filter(v => v.slot === 'grid');
+    grid.innerHTML =
+      feature.map(v => `<div class="tape-feature rv">${clipHTML(v)}</div>`).join('') +
+      `<div class="tape-side rv">${side.map(clipHTML).join('')}</div>` +
+      rest.map(v => `<div class="tape-grid rv">${clipHTML(v)}</div>`).join('');
+
+    $$('.clip-img', grid).forEach(img => {
+      // maxres thumbnails don't exist for every video; YouTube answers with a 120px placeholder
+      const swap = () => { if (img.dataset.fallback && img.src !== img.dataset.fallback) img.src = img.dataset.fallback; };
+      img.addEventListener('error', swap);
+      img.addEventListener('load', () => { if (img.naturalWidth && img.naturalWidth <= 120) swap(); });
     });
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.clip-play'); if (!btn) return;
+      const clip = btn.closest('.clip');
+      const url = new URL(clip.dataset.src);
+      url.searchParams.set('autoplay', '1'); url.searchParams.set('rel', '0');
+      const frame = document.createElement('iframe');
+      frame.src = url.toString();
+      frame.title = btn.getAttribute('aria-label').replace(/^Play: /, '');
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+      frame.allowFullscreen = true;
+      clip.innerHTML = '';
+      clip.appendChild(frame);
+      frame.focus();
+    });
+    $$('.rv', grid).forEach(reveal);
   }
 
   // Initial render
   renderShows(shows);
-  renderTicker();
   renderVideos();
-
-  // Filters
-  const filterAllBtn  = $('#filterAll');
-  const filterSoonBtn = $('#filterSoon');
-  const setPressed = (el, pressed) => el?.setAttribute('aria-pressed', String(pressed));
-  let setupShowReveals = () => {};
-
-  filterAllBtn?.addEventListener('click', () => { renderShows(shows); setPressed(filterAllBtn,true); setPressed(filterSoonBtn,false); setupShowReveals(); });
-  filterSoonBtn?.addEventListener('click', () => { renderShows(filterSoon()); setPressed(filterAllBtn,false); setPressed(filterSoonBtn,true); setupShowReveals(); });
-
-  // GSAP animations (if available + motion allowed)
-  const motionOk = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  if (motionOk && window.gsap) {
-    const gs = window.gsap;
-    if (window.ScrollTrigger) gs.registerPlugin(window.ScrollTrigger);
-
-    $$('.layer,[data-depth]').forEach(el=>{
-      const depth = parseFloat(el.getAttribute('data-depth') ?? el.dataset.depth ?? 0.1);
-      gs.to(el, { yPercent: depth*-40, ease:'none', scrollTrigger:{ trigger:'#top', start:'top top', end:'bottom top', scrub:true } });
-    });
-
-    if (window.ScrollTrigger) {
-      window.ScrollTrigger.create({ trigger:'#top', start:'top top', end:'+=60%', pin:true, pinSpacing:true });
-    }
-    gs.from('.poster',{ yPercent:18, rotate:-8, ease:'none', scrollTrigger:{ trigger:'#top', start:'top top', end:'+=60%', scrub:true } });
-    gs.from('.hero-content h1',{ y:40, opacity:0, duration:.8, ease:'power3.out' });
-    gs.from('.hero-content .lead',{ y:30, opacity:0, duration:.8, delay:.1, ease:'power3.out' });
-    gs.from('.hero-content .btn',{ y:20, opacity:0, duration:.7, delay:.2, stagger:.06, ease:'power3.out' });
-
-    const reveal = (selector) => {
-      gs.utils.toArray(selector).forEach(el=>{
-        gs.from(el,{ y:30, opacity:0, duration:.8, ease:'power3.out', scrollTrigger:{ trigger:el, start:'top 80%' } });
-      });
-    };
-    reveal('.section-head, .bio .tile, .bio .content, #flyers .ticker-shell');
-
-    setupShowReveals = () => {
-      if (!window.ScrollTrigger) return;
-      window.ScrollTrigger.getAll().forEach(st => { if (st.vars?.id?.startsWith?.('show-')) st.kill(); });
-      gs.utils.toArray('#showsWrap .show').forEach((card,i)=>{
-        gs.from(card,{ y:40, opacity:0, duration:.7, ease:'power2.out', scrollTrigger:{ id:`show-${i}`, trigger:card, start:'top 85%' } });
-        gs.to(card,{ y:-8, ease:'none', scrollTrigger:{ trigger:card, start:'top bottom', end:'bottom top', scrub:true } });
-      });
-    };
-    setupShowReveals();
-
-    // Ticker animation after images load
-    const ticker = $('#ticker');
-    const totalWidth = () => Array.from(ticker?.children ?? []).reduce((w,el)=>w+el.offsetWidth+16,0);
-    const waitForImages = (container)=>new Promise(resolve=>{
-      const imgs = $$('img', container); if(!imgs.length) return resolve();
-      let done = 0; const check = ()=>{ if(++done===imgs.length) resolve(); };
-      imgs.forEach(img => img.complete ? check() : img.addEventListener('load', check, { once:true }));
-    });
-    const startMarquee = async () => {
-      if (!ticker) return;
-      await waitForImages(ticker);
-      const w = Math.max(1,totalWidth());
-      gs.set(ticker,{ x:0 });
-      const tl = gs.timeline({ repeat:-1, defaults:{ ease:'none' } });
-      tl.to(ticker,{ duration:30, x:-w/2 });
-      ticker.addEventListener('mouseenter', ()=>tl.pause());
-      ticker.addEventListener('mouseleave', ()=>tl.resume());
-    };
-    startMarquee();
-
-    // Videos: reveal + subtle tilt
-    gs.utils.toArray('.video-card').forEach((v,i)=>{
-      gs.from(v,{ y:40, opacity:0, duration:.8, ease:'power3.out', scrollTrigger:{ trigger:v, start:'top 85%' } });
-      gs.to(v,{ rotate:i%2?-1.2:1.2, y:-6, ease:'none', scrollTrigger:{ trigger:v, start:'top bottom', end:'bottom top', scrub:true } });
-    });
-  }
 })();
