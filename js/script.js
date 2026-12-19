@@ -157,6 +157,7 @@
     { date: '2026-11-28', city: '2031 Sansom St, Philadelphia, PA', venue: 'Helium Comedy Club', tickets: '#' },
   ];
   const flyers = [
+    'assets/imgs/book_dread.jpeg',
     'assets/imgs/flyer1.jpg',
     'assets/imgs/flyer2.png',
     'assets/imgs/flyer3.jpeg',
