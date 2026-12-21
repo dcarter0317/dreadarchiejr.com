@@ -178,6 +178,8 @@
     { slot: 'feature', src: 'https://www.youtube.com/embed/aJUL6_3hvsQ', kind: 'Standup', title: 'Live at Comedy in Harlem' },
     { slot: 'side',    src: 'https://www.youtube.com/embed/AZwp3xQbf1k?start=30&end=169', kind: 'Standup', title: 'Special Ed' },
     { slot: 'side',    src: 'https://www.youtube.com/embed/-Lqw879_CS8?start=286&end=340', kind: 'Standup', title: 'First show at Dangerfield’s' },
+    { slot: 'grid',    src: 'https://www.youtube.com/embed/x0WODJDG2Ig', kind: 'Standup', title: 'Live in Delaware — Headliner Set Excerpt' },
+    { slot: 'grid',    src: 'https://www.youtube.com/embed/RmVjZG79cSM', kind: 'Standup', title: 'Live in Delaware — Special Ed Sound Effects' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/T03FJHbVnvY', kind: 'Clip', title: 'Acting Reel' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/_SI-rF0-pjU?start=277', kind: 'Acting', title: 'Rhonda MD S1 Ep1 — Private Parts' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/z0C7y0Ff7F4', kind: 'Commercial work', title: 'Wrigley’s Winterfresh' },
