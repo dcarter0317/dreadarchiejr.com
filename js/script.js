@@ -183,6 +183,7 @@
     { slot: 'grid',    src: 'https://www.youtube.com/embed/_SI-rF0-pjU?start=277', kind: 'Acting', title: 'Rhonda MD S1 Ep1 — Private Parts' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/z0C7y0Ff7F4', kind: 'Commercial work', title: 'Wrigley’s Winterfresh' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/r0yEOXY7X-o', kind: 'Clip', title: 'Breath Control: The History of the Human Beatbox (Trailer)' },
+    { slot: 'grid',    src: 'https://www.youtube.com/embed/9P7U0OvB3o8', kind: 'Clip', title: 'MB2000 — D.O.A., AFRA & Emanon (from Scratch, 2001)' },
   ];
 
   const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
