@@ -158,7 +158,6 @@
   ];
   const flyers = [
     'assets/imgs/book-dread-booking-poster.png',
-    'assets/imgs/book_dread.jpeg',
     'assets/imgs/flyer1.jpg',
     'assets/imgs/flyer2.png',
     'assets/imgs/flyer3.jpeg',
