@@ -305,6 +305,7 @@ body:not(.no-js) .rv.in{ opacity:1; transform:none; }
 .tape-side{ grid-column:span 4; display:grid; grid-template-rows:1fr 1fr; gap:24px; }
 .tape-grid{ grid-column:span 3; }
 .clip{ position:relative; overflow:hidden; background:#2a2417; border:3px solid var(--bg); aspect-ratio:16/9; }
+.clip-link{ display:block; text-decoration:none; }
 .tape-grid .clip{ aspect-ratio:4/3; }
 .tape-side .clip{ aspect-ratio:auto; min-height:190px; }
 .clip-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.85; transition:transform .5s var(--ease-1), opacity .3s; }

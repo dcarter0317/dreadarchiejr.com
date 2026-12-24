@@ -186,6 +186,7 @@
     { slot: 'grid',    src: 'https://www.youtube.com/embed/9P7U0OvB3o8', kind: 'Clip', title: 'MB2000 — D.O.A., AFRA & Emanon (from Scratch, 2001)' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/XtUGPPI-PxY', kind: 'Clip', title: 'Bongo Barbershop — Charlie Ahearn, with Grandmaster Caz & D.O.A. (2005)' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/XUDWusihfRg', kind: 'Clip', title: 'Jerry Lewis MDA Telethon — D.O.A. & Emanon with Dulé Hill (2000)' },
+    { slot: 'grid',    src: 'https://clocktower.org/show/doa', kind: 'Radio', title: 'Clocktower Radio — Charlie Ahearn Presents D.O.A.' },
   ];
 
   const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -301,6 +302,10 @@
   // ---------------------------------------------------------
   function ytId(src){ try { return new URL(src).pathname.split('/').pop(); } catch (_) { return ''; } }
   function clipHTML(v){
+    let host = ''; try { host = new URL(v.src).hostname; } catch (_) {}
+    if (!/(^|\.)youtube\.com$/.test(host) && host !== 'youtu.be') {
+      return `<a class="clip clip-link" href="${esc(v.src)}" target="_blank" rel="noopener" aria-label="Listen: ${esc(v.title)}"><span class="clip-play"><span class="clip-kind">${esc(v.kind)}</span><span class="clip-title">${esc(v.title)}</span></span></a>`;
+    }
     const id = ytId(v.src);
     return `<div class="clip" data-src="${esc(v.src)}">
       <img class="clip-img" src="https://i.ytimg.com/vi/${esc(id)}/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
@@ -327,7 +332,7 @@
       img.addEventListener('load', () => { if (img.naturalWidth && img.naturalWidth <= 120) swap(); });
     });
     grid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.clip-play'); if (!btn) return;
+      const btn = e.target.closest('.clip-play'); if (!btn || btn.tagName !== 'BUTTON') return;
       const clip = btn.closest('.clip');
       const url = new URL(clip.dataset.src);
       url.searchParams.set('autoplay', '1'); url.searchParams.set('rel', '0');
