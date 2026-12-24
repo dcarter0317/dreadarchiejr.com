@@ -187,6 +187,7 @@
     { slot: 'grid',    src: 'https://www.youtube.com/embed/XtUGPPI-PxY', kind: 'Clip', title: 'Bongo Barbershop — Charlie Ahearn, with Grandmaster Caz & D.O.A. (2005)' },
     { slot: 'grid',    src: 'https://www.youtube.com/embed/XUDWusihfRg', kind: 'Clip', title: 'Jerry Lewis MDA Telethon — D.O.A. & Emanon with Dulé Hill (2000)' },
     { slot: 'grid',    src: 'https://clocktower.org/show/doa', kind: 'Radio', title: 'Clocktower Radio — Charlie Ahearn Presents D.O.A.' },
+    { slot: 'grid', src: 'https://www.iheart.com/artist/click-tha-supah-latin-31167927/', kind: 'Album Track', title: '“My Man D.O.A.” — Click Tha Supah Latin ft. D.O.A. (2001)' },
   ];
 
   const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
