@@ -188,6 +188,7 @@
     { slot: 'grid',    src: 'https://www.youtube.com/embed/XUDWusihfRg', kind: 'Clip', title: 'Jerry Lewis MDA Telethon — D.O.A. & Emanon with Dulé Hill (2000)' },
     { slot: 'grid',    src: 'https://clocktower.org/show/doa', kind: 'Radio', title: 'Clocktower Radio — Charlie Ahearn Presents D.O.A.' },
     { slot: 'grid', src: 'https://www.iheart.com/artist/click-tha-supah-latin-31167927/', kind: 'Album Track', title: '“My Man D.O.A.” — Click Tha Supah Latin ft. D.O.A. (2001)' },
+    { slot: 'grid', src: 'https://www.daveyd.com/fnvnov182G.html', kind: 'Press', title: 'Zulu Nation 27th Anniversary — DOA (MB2000) Showcase, reviewed by Christie Z-Pabon (2000)' },
   ];
 
   const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
