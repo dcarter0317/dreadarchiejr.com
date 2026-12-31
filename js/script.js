@@ -153,10 +153,12 @@
   // Data
   // ---------------------------------------------------------
   const shows = [
+    { date: '2027-01-29', city: '243 West 54th Street, New York, NY 10019', venue: 'The Grisly Pear Midtown — Omar Gooding & Friends, 9:30 PM', tickets: 'https://vizionpresents.com' },
     { date: '2026-12-06', city: '1118 1st Ave, New York, NY', venue: 'Rodneys', tickets: '#' },
     { date: '2026-11-28', city: '2031 Sansom St, Philadelphia, PA', venue: 'Helium Comedy Club', tickets: '#' },
   ];
   const flyers = [
+    'assets/imgs/omar-gooding-friends-jan29.jpg',
     'assets/imgs/book-dread-booking-poster.png',
     'assets/imgs/flyer1.jpg',
     'assets/imgs/flyer2.png',
